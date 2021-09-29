@@ -2,18 +2,13 @@ package org.jenkinsci.plugins.typetalk.webhookaction.executorimpl
 
 import hudson.Launcher
 import hudson.model.*
-import hudson.security.ACL
-import hudson.security.AuthorizationStrategy
-import hudson.security.Permission
 import hudson.util.OneShotEvent
 import jenkins.model.JenkinsLocationConfiguration
-import org.acegisecurity.Authentication
-import org.acegisecurity.context.SecurityContextHolder
-import org.acegisecurity.providers.TestingAuthenticationToken
 import org.jenkinsci.plugins.typetalk.webhookaction.WebhookExecutor
 import org.jenkinsci.plugins.typetalk.webhookaction.WebhookRequest
 import org.junit.Rule
 import org.jvnet.hudson.test.JenkinsRule
+import org.jvnet.hudson.test.MockAuthorizationStrategy
 import org.jvnet.hudson.test.TestBuilder
 import org.kohsuke.stapler.StaplerResponse
 import spock.lang.Specification
@@ -180,7 +175,6 @@ class BuildExecutorSpec extends Specification {
         setUpProject([])
         executor = new BuildExecutor(req, res, "typetalk-plugin", [])
 
-        def old = ACL.impersonate(new TestingAuthenticationToken("test user", null, null))
         setUpAuthorizationStrategy(authorized)
 
         when:
@@ -229,30 +223,7 @@ class BuildExecutorSpec extends Specification {
     }
 
     def setUpAuthorizationStrategy(authorized) {
-        j.jenkins.setAuthorizationStrategy(new ParameterAuthorizationStrategy(authorized))
-    }
-
-    static class ParameterAuthorizationStrategy extends AuthorizationStrategy implements Serializable {
-        private boolean authorized
-
-        ParameterAuthorizationStrategy(boolean authorized) {
-            this.authorized = authorized
-        }
-
-        @Override
-        ACL getRootACL() {
-            new ACL() {
-                @Override
-                boolean hasPermission(Authentication a, Permission permission) {
-                    authorized
-                }
-            }
-        }
-
-        @Override
-        Collection<String> getGroups() {
-            Collections.emptyList()
-        }
+        j.jenkins.setAuthorizationStrategy(new MockAuthorizationStrategy())
     }
 
 }
