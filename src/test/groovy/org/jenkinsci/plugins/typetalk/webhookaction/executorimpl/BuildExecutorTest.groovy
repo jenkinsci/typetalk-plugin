@@ -38,6 +38,12 @@ class BuildExecutorTest extends Specification {
         res.writer >> new PrintWriter(new StringWriter())
     }
 
+    def cleanup() {
+        if (this.project != null) {
+            this.project.delete()
+        }
+    }
+
     def "execute : project is not found"() {
         setup:
         setUpRootUrl()
